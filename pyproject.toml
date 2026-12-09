@@ -1,0 +1,8 @@
+[project]
+name = "sec20-loss-concealment"
+version = "0.1.0"
+description = "Packet-loss concealment calibration trading concealment accuracy against payload size"
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
