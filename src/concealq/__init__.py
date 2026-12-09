@@ -29,23 +29,30 @@ def _byte(value):
     return int(round(_clamp(value) * 255.0))
 
 
+def _median(values):
+    ordered = sorted(values)
+    n = len(ordered)
+    mid = n // 2
+    if n % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
 def fit(samples):
     if not samples:
         raise ValueError("samples are required")
-    totals = {}
-    counts = {}
+    groups = {}
     for item in samples:
         key = (int(item["c"]), _bucket(item["v"]))
-        totals[key] = totals.get(key, 0.0) + float(item["y"])
-        counts[key] = counts.get(key, 0) + 1
-    classes = sorted({key[0] for key in totals})
+        groups.setdefault(key, []).append(float(item["y"]))
+    classes = sorted({key[0] for key in groups})
     table = []
     for cls in classes:
         row = []
         for bucket in range(_BUCKETS):
-            count = counts.get((cls, bucket), 0)
-            if count:
-                row.append(_byte(totals[(cls, bucket)] / count))
+            values = groups.get((cls, bucket))
+            if values:
+                row.append(_byte(_median(values)))
             else:
                 row.append(128)
         table.append(row)
